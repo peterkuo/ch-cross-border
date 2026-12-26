@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="CH Cross-Border Permit & Tax — offline Grenzgänger self-check for Switzerland (DE 4.5%/60d, FR cantons/40%, IT 20km/25%) and 25%/50% EU social security thresholds.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CH Cross-Border Permit & Tax">
+  <meta property="og:description" content="Check Swiss Permit G tax rules (DE, FR, IT) and 25%/40%/50% home-office social security thresholds offline.">
+  <title>CH Cross-Border Permit &amp; Tax</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">CH Cross-Border Permit &amp; Tax</strong>
+          <span class="region-badge" data-text="regionBadge">CH · G-Permit</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Cross-border compliance check</span>
+        <span id="statusPill" class="status-pill" data-status="safe">Compliant</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-cell">
+          <span data-text="kpiTaxLabel">CH Withholding / Tax</span>
+          <strong id="kpiTaxValue" class="num">4.5% CH Cap</strong>
+        </div>
+        <div class="kpi-cell">
+          <span data-text="kpiSocialLabel">Social Security (AHV)</span>
+          <strong id="kpiSocialValue" class="num">CH (AHV/BVG)</strong>
+        </div>
+        <div class="kpi-cell">
+          <span data-text="kpiPermitLabel">G-Permit Return</span>
+          <strong id="kpiPermitValue" class="num">Valid (≥1×/wk)</strong>
+        </div>
+      </div>
+
+      <p id="verdictText" class="verdict"></p>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="countryLabel">Residence country</span>
+        <div class="country-row" role="group">
+          <button type="button" class="seg-btn" data-country="DE" data-text="countryDE">DE · Germany</button>
+          <button type="button" class="seg-btn" data-country="FR" data-text="countryFR">FR · France</button>
+          <button type="button" class="seg-btn" data-country="IT" data-text="countryIT">IT · Italy</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="zoneLabel">Canton / Border tax regime</span>
+        <div class="zone-row" role="group">
+          <button type="button" class="mode-btn" data-zone-idx="0"></button>
+          <button type="button" class="mode-btn" data-zone-idx="1"></button>
+          <button type="button" class="mode-btn" data-zone-idx="2"></button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="homeOffice" class="label" data-text="homeOfficeLabel">Home office in residence country</label>
+          <div class="stepper">
+            <button id="hoDown" type="button" aria-label="-5%">−5%</button>
+            <input id="homeOffice" type="number" inputmode="numeric" min="0" max="100" step="1" value="20">
+            <button id="hoUp" type="button" aria-label="+5%">+5%</button>
+          </div>
+          <input id="homeOfficeRange" type="range" min="0" max="100" step="5" value="20" aria-label="Home office percentage">
+          <div class="pill-row" role="group" aria-label="Home office presets">
+            <button type="button" class="pill-sm num" data-ho="0">0%</button>
+            <button type="button" class="pill-sm num" data-ho="20">20%</button>
+            <button type="button" class="pill-sm num" data-ho="25">25%</button>
+            <button type="button" class="pill-sm num" data-ho="40">40%</button>
+            <button type="button" class="pill-sm num" data-ho="50">50%</button>
+          </div>
+          <small id="homeOfficeEquiv" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="nonReturn" class="label" data-text="nonReturnLabel">Non-return work nights / year</label>
+          <div class="stepper">
+            <button id="nightsDown" type="button" aria-label="-5">−5</button>
+            <input id="nonReturn" type="number" inputmode="numeric" min="0" max="180" step="1" value="12">
+            <button id="nightsUp" type="button" aria-label="+5">+5</button>
+          </div>
+          <input id="nonReturnRange" type="range" min="0" max="90" step="1" value="12" aria-label="Non-return nights slider">
+          <small id="nonReturnHint" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <span class="label" data-text="a1Label">Social security framework</span>
+          <div class="toggle-row" role="group">
+            <button type="button" class="mode-btn" data-a1="false" data-text="a1Standard">Standard EU 883/2004 (&lt;25%)</button>
+            <button type="button" class="mode-btn" data-a1="true" data-text="a1Framework">Framework A1 (&lt;50%)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="weeklyLabel">Weekly return abroad</span>
+          <div class="toggle-row" role="group">
+            <button type="button" class="mode-btn" data-weekly="true" data-text="weeklyYes">Yes (≥1×/week)</button>
+            <button type="button" class="mode-btn" data-weekly="false" data-text="weeklyNo">No (&lt;1×/week)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">2025–2026 Regulatory Threshold Radar</h2>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="radarSvg" viewBox="0 0 640 164" role="img" aria-label="Swiss cross-border threshold radar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdChTax">Switzerland tax</span>
+          <strong id="bdChTax" class="num accent-text">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdHomeTax">Home-country tax</span>
+          <strong id="bdHomeTax" class="num">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdSocial">Social security</span>
+          <strong id="bdSocial" class="num">—</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPermit">G-Permit status</span>
+          <strong id="bdPermit" class="num">—</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2025–2026 Official Constants &amp; Sources</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="ch-cross-border.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ch-cross-border&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

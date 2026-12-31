@@ -1,234 +1,223 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-region="CH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="CH Cross-Border Permit & Tax — offline Grenzgänger self-check for Switzerland (DE 4.5%/60d, FR cantons/40%, IT 20km/25%) and 25%/50% EU social security thresholds.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Offline-Rechner für Grenzgänger in der Schweiz (2026): DE 4,5 % Quellensteuer &amp; ≤60 Nichtrückkehrtage, FR Grenzkantone 0 % (≤45 T. / ≤40 % Homeoffice), IT 2024 Abkommen (≤45 T. / ≤25 %) sowie EU 25 % / A1 50 % Sozialversicherung.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CH Cross-Border Permit & Tax">
-  <meta property="og:description" content="Check Swiss Permit G tax rules (DE, FR, IT) and 25%/40%/50% home-office social security thresholds offline.">
-  <title>CH Cross-Border Permit &amp; Tax</title>
+  <meta property="og:title" content="CH Grenzgänger-Check (Bewilligung G &amp; Quellensteuer 2026)">
+  <meta property="og:description" content="Prüfen Sie Grenzgänger-Status, DE 4,5 % Quellensteuer, FR/IT 45-Tage- &amp; Homeoffice-Grenzen sowie EU/A1-Sozialversicherung offline.">
+  <title>CH Grenzgänger-Check (Bewilligung G &amp; Quellensteuer 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Zum Rechner springen</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">CH Cross-Border Permit &amp; Tax</strong>
-          <span class="region-badge" data-text="regionBadge">CH · G-Permit</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M10.5 6.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z" fill="none"></path>
+          </svg>
+          <strong data-text="appName">CH Grenzgänger-Check 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">ESTV · DE 4,5 % / 60 T. · FR 0 % / 45 T. / 40 % · IT 45 T. / 25 % · EU/A1</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Sprache</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="de" selected>DE</option>
+          <option value="fr">FR</option>
+          <option value="it">IT</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ch-cross-border-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline-Version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Cross-border compliance check</span>
-        <span id="statusPill" class="status-pill" data-status="safe">Compliant</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ESTV / ZH (2024–2026) · DBA DE 4,5 % / ≤60 T. · FR 1983 ≤45 T. / ≤40 % · IT 2024 ≤45 T. / ≤25 %</span>
+    </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-cell">
-          <span data-text="kpiTaxLabel">CH Withholding / Tax</span>
-          <strong id="kpiTaxValue" class="num">4.5% CH Cap</strong>
-        </div>
-        <div class="kpi-cell">
-          <span data-text="kpiSocialLabel">Social Security (AHV)</span>
-          <strong id="kpiSocialValue" class="num">CH (AHV/BVG)</strong>
-        </div>
-        <div class="kpi-cell">
-          <span data-text="kpiPermitLabel">G-Permit Return</span>
-          <strong id="kpiPermitValue" class="num">Valid (≥1×/wk)</strong>
-        </div>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <p id="verdictText" class="verdict"></p>
+    <section class="mobile-summary-strip" aria-label="Grenzgänger Summary">
+      <div class="ms-item"><span data-text="msStatus">Steuerstatus</span><strong id="msStatusVal">Gültig</strong></div>
+      <div class="ms-item"><span data-text="msTax">CH-Quellensteuer</span><strong id="msTaxVal">CHF 4'500.00</strong></div>
+      <div class="ms-item"><span data-text="msDays">Resttage</span><strong id="msDaysVal">40 T.</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="countryLabel">Residence country</span>
-        <div class="country-row" role="group">
-          <button type="button" class="seg-btn" data-country="DE" data-text="countryDE">DE · Germany</button>
-          <button type="button" class="seg-btn" data-country="FR" data-text="countryFR">FR · France</button>
-          <button type="button" class="seg-btn" data-country="IT" data-text="countryIT">IT · Italy</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Wohnsitzstaat, Lohn &amp; Tage (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Zurücksetzen</button>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="zoneLabel">Canton / Border tax regime</span>
-        <div class="zone-row" role="group">
-          <button type="button" class="mode-btn" data-zone-idx="0"></button>
-          <button type="button" class="mode-btn" data-zone-idx="1"></button>
-          <button type="button" class="mode-btn" data-zone-idx="2"></button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="deStandard" data-text="presetDeStd">DE 100k / 20 T.</button>
+          <button type="button" class="chip" data-preset="deOver60" data-text="presetDe61">DE 61 T. (Verlust)</button>
+          <button type="button" class="chip" data-preset="frBorderTelework" data-text="presetFr30">FR 30 T. / 30 %</button>
+          <button type="button" class="chip" data-preset="itBorderExact" data-text="presetIt45">IT 45 T. / 25 %</button>
         </div>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="homeOffice" class="label" data-text="homeOfficeLabel">Home office in residence country</label>
-          <div class="stepper">
-            <button id="hoDown" type="button" aria-label="-5%">−5%</button>
-            <input id="homeOffice" type="number" inputmode="numeric" min="0" max="100" step="1" value="20">
-            <button id="hoUp" type="button" aria-label="+5%">+5%</button>
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="residenceCountry" data-text="lblCountry">Wohnsitzstaat &amp; DBA-Regime</label>
+            <select id="residenceCountry" name="residenceCountry">
+              <option value="DE" data-text="optDE" selected>DE (4,5 % / ≤60 T.)</option>
+              <option value="FR_BORDER" data-text="optFR">FR Grenze (0 % / ≤45 T.)</option>
+              <option value="IT_BORDER" data-text="optIT">IT Grenze (≤45 T. / ≤25%)</option>
+            </select>
+            <small class="hint" data-text="hintCountry">DE Art. 15a (4,5 % / ≤60 T.), FR 1983 Grenzkantone (0 % / ≤45 T. / ≤40 %), IT 2024 Neu-Grenzgänger (≤45 T. / ≤25 %).</small>
           </div>
-          <input id="homeOfficeRange" type="range" min="0" max="100" step="5" value="20" aria-label="Home office percentage">
-          <div class="pill-row" role="group" aria-label="Home office presets">
-            <button type="button" class="pill-sm num" data-ho="0">0%</button>
-            <button type="button" class="pill-sm num" data-ho="20">20%</button>
-            <button type="button" class="pill-sm num" data-ho="25">25%</button>
-            <button type="button" class="pill-sm num" data-ho="40">40%</button>
-            <button type="button" class="pill-sm num" data-ho="50">50%</button>
-          </div>
-          <small id="homeOfficeEquiv" class="muted num"></small>
-        </div>
 
-        <div class="field">
-          <label for="nonReturn" class="label" data-text="nonReturnLabel">Non-return work nights / year</label>
-          <div class="stepper">
-            <button id="nightsDown" type="button" aria-label="-5">−5</button>
-            <input id="nonReturn" type="number" inputmode="numeric" min="0" max="180" step="1" value="12">
-            <button id="nightsUp" type="button" aria-label="+5">+5</button>
+          <div class="field field-wide">
+            <label for="grossAnnualSalaryChf" data-text="lblSalary">Bruttojahreslohn in der Schweiz (CHF)</label>
+            <input id="grossAnnualSalaryChf" name="grossAnnualSalaryChf" type="text" inputmode="decimal" autocomplete="off" value="100000.00">
+            <small class="hint" data-text="hintSalary">Positiver Betrag in CHF ohne Tausendertrennzeichen (z. B. 100000.00, bis 50000000.00).</small>
           </div>
-          <input id="nonReturnRange" type="range" min="0" max="90" step="1" value="12" aria-label="Non-return nights slider">
-          <small id="nonReturnHint" class="muted num"></small>
-        </div>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <span class="label" data-text="a1Label">Social security framework</span>
-          <div class="toggle-row" role="group">
-            <button type="button" class="mode-btn" data-a1="false" data-text="a1Standard">Standard EU 883/2004 (&lt;25%)</button>
-            <button type="button" class="mode-btn" data-a1="true" data-text="a1Framework">Framework A1 (&lt;50%)</button>
+          <div class="field">
+            <label for="nonReturnDays" data-text="lblNonReturn">Nichtrückkehrtage / Jahr</label>
+            <input id="nonReturnDays" name="nonReturnDays" type="text" inputmode="numeric" autocomplete="off" value="20">
+            <small class="hint" data-text="hintNonReturn">Ganze Tage (0–365). Grenze: ≤60 T. (DE) bzw. ≤45 T. (FR/IT).</small>
+          </div>
+
+          <div class="field">
+            <label for="teleworkPct" data-text="lblTelework">Homeoffice im Wohnsitzstaat (%)</label>
+            <input id="teleworkPct" name="teleworkPct" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintTelework">Ganze Prozent (0–100). Steuergrenze: ≤40 % (FR), ≤25 % (IT).</small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="a1Framework" data-text="lblA1">Sozialversicherung (EU / A1-Rahmenabkommen)</label>
+            <select id="a1Framework" name="a1Framework">
+              <option value="false" data-text="optA1False" selected>Standard EU (&lt;25 %)</option>
+              <option value="true" data-text="optA1True">A1-Abkommen (&lt;50 %)</option>
+            </select>
+            <small class="hint" data-text="hintA1">Nur für AHV/BVG-Unterstellung relevant; ändert den steuerlichen Grenzgänger-Status nicht.</small>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="weeklyLabel">Weekly return abroad</span>
-          <div class="toggle-row" role="group">
-            <button type="button" class="mode-btn" data-weekly="true" data-text="weeklyYes">Yes (≥1×/week)</button>
-            <button type="button" class="mode-btn" data-weekly="false" data-text="weeklyNo">No (&lt;1×/week)</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Eingaben in diesem Browser speichern</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Gespeicherte Daten löschen</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Löschen bestätigen?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Abbrechen</button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">2025–2026 Regulatory Threshold Radar</h2>
-      </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">DBA-Steuerstatus &amp; Quellensteuer</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Kopieren</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV-Export</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Teilen</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4 drucken</button>
+          </div>
+        </div>
 
-      <div class="svg-wrap">
-        <svg id="radarSvg" viewBox="0 0 640 164" role="img" aria-label="Swiss cross-border threshold radar"></svg>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdChTax">Switzerland tax</span>
-          <strong id="bdChTax" class="num accent-text">—</strong>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiTax">CH-Quellensteuer (DBA)</span>
+            <strong id="kpiTaxVal" class="kpi-value">CHF 4'500.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiStatus">Grenzgänger-Steuerstatus</span>
+            <strong id="kpiStatusVal" class="kpi-value">Gültig</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDaysRem">Rest-Nichtrückkehrtage</span>
+            <strong id="kpiDaysRemVal" class="kpi-value">40 Tage</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSocial">Sozialversicherung (AHV)</span>
+            <strong id="kpiSocialVal" class="kpi-value">CH (&lt;25 %)</strong>
+          </div>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdHomeTax">Home-country tax</span>
-          <strong id="bdHomeTax" class="num">—</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdSocial">Social security</span>
-          <strong id="bdSocial" class="num">—</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdPermit">G-Permit status</span>
-          <strong id="bdPermit" class="num">—</strong>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Aufschlüsselung nach DBA &amp; EU-Sozialversicherung</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowRegime">Anwendbares DBA-Regime</dt><dd id="rowRegimeVal">—</dd></div>
+            <div><dt data-text="rowTaxStatus">Grenzgänger-Steuerstatus</dt><dd id="rowTaxStatusVal">—</dd></div>
+            <div><dt data-text="rowChTax">CH-Quellensteuer (jährlich)</dt><dd id="rowChTaxVal">—</dd></div>
+            <div><dt data-text="rowTaxRate">CH-Quellensteuersatz</dt><dd id="rowTaxRateVal">—</dd></div>
+            <div><dt data-text="rowNonReturn">Nichtrückkehrtage / Limit</dt><dd id="rowNonReturnVal">—</dd></div>
+            <div><dt data-text="rowTelework">Homeoffice / Steuergrenze</dt><dd id="rowTeleworkVal">—</dd></div>
+            <div><dt data-text="rowSocial">Sozialversicherung (EU/A1)</dt><dd id="rowSocialVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Zwischenablage blockiert — Text unten markieren und kopieren:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Schliessen</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Gesetzliche Grundlagen (2024–2026) &amp; Abgrenzung</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.estv.admin.ch/estv/de/home/internationales-steuerrecht/international-laender.html" target="_blank" rel="noopener noreferrer">ESTV — Doppelbesteuerungsabkommen &amp; Grenzgängerbesteuerung (DE, FR, IT)</a></li>
+        <li><a href="https://www.zh.ch/de/steuern-finanzen/steuern/quellensteuer.html" target="_blank" rel="noopener noreferrer">Kantonales Steueramt Zürich — Merkblatt Quellensteuer Grenzgänger DE (Formular Gre-1 / Gre-3)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">2025–2026 Official Constants &amp; Sources</h3>
-      <p data-text="rulesBody"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Schliessen</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ch-cross-border-2024-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ch-cross-border.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatische Online-Updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Nach Updates suchen</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ch-cross-border&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

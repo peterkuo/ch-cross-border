@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "CH-CROSS-BORDER-SALARY: Strict positive CHF amount parser (CHF 0.01..50,000,000.00 in Rappen, ungrouped, unsigned, 2 decimals)",
+      "regional": true
+    },
+    "residenceCountryField": {
+      "kind": "field",
+      "basis": "Bilateral treaty regime enum (DE / FR_BORDER / IT_BORDER)",
+      "regional": true
+    },
+    "grossSalaryField": {
+      "kind": "field",
+      "basis": "Gross annual Swiss salary in CHF (> 0, max CHF 50,000,000.00)",
+      "regional": true
+    },
+    "nonReturnDaysField": {
+      "kind": "field",
+      "basis": "Annual work-related non-return days (integer 0..365)",
+      "regional": true
+    },
+    "teleworkPctField": {
+      "kind": "field",
+      "basis": "Annual home-office percentage in residence state (integer 0..100)",
+      "regional": true
+    },
+    "a1FrameworkField": {
+      "kind": "field",
+      "basis": "Multilateral Framework Agreement A1 certificate boolean (true / false)",
+      "regional": true
+    },
+    "deNonReturnCliff": {
+      "kind": "boundary",
+      "basis": "DBA CH-DE Art. 15a 60-day non-return cliff: <= 60 valid (4.5% cap), >= 61 status lost",
+      "regional": true
+    },
+    "deWithholdingCliff": {
+      "kind": "boundary",
+      "basis": "DBA CH-DE Art. 15a 4.5% cap (CHF 4,500.00 on CHF 100,000) applies through day 60; day 61 loses cap (ordinary cantonal QSt)",
+      "regional": true
+    }
+  }
+}

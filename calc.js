@@ -1,177 +1,156 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.chCrossBorderCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Swiss G-Permit (Grenzgänger / Frontalier / Frontaliere) 2025-2026 regulatory engine.
-// Pure deterministic calculation with zero DOM or network side effects.
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const CH_CONSTANTS = Object.freeze({
-  DE_QUELLE_CAP_PCT: 4.5,
-  DE_NON_RETURN_LIMIT: 60,
-  FR_ACCORD_NON_RETURN_LIMIT: 45,
-  FR_TELEWORK_TAX_CAP_PCT: 40,
-  IT_BORDER_ZONE_KM: 20,
-  IT_NEW_CH_TAX_PCT: 80,
-  IT_NEW_FRANCHIGIA_EUR: 10000,
-  IT_TELEWORK_CAP_PCT: 25,
-  EU_SOCIAL_STANDARD_PCT: 25,
-  EU_SOCIAL_A1_LIMIT_PCT: 50
-});
-
-const COUNTRY_ZONES = Object.freeze({
-  DE: ['gre1', 'nogre1'],
-  FR: ['accord', 'ge', 'other'],
-  IT: ['border_new', 'border_old', 'outside']
-});
-
-const DEFAULT_CONFIG = Object.freeze({
-  schemaVersion: 1,
-  country: 'DE',
-  zone: 'gre1',
-  homeOfficePct: 20,
-  nonReturnNights: 12,
-  a1Framework: false,
-  weeklyReturn: true
-});
-
-function clampInt(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, Math.round(n)));
-}
-
-function normalizeConfig(raw = {}) {
-  const input = raw && typeof raw === 'object' ? raw : {};
-  const country = Object.hasOwn(COUNTRY_ZONES, input.country) ? input.country : DEFAULT_CONFIG.country;
-  const allowedZones = COUNTRY_ZONES[country];
-  const zone = allowedZones.includes(input.zone) ? input.zone : allowedZones[0];
-  return {
-    schemaVersion: 1,
-    country,
-    zone,
-    homeOfficePct: clampInt(input.homeOfficePct, 0, 100, DEFAULT_CONFIG.homeOfficePct),
-    nonReturnNights: clampInt(input.nonReturnNights, 0, 180, DEFAULT_CONFIG.nonReturnNights),
-    a1Framework: typeof input.a1Framework === 'boolean' ? input.a1Framework : DEFAULT_CONFIG.a1Framework,
-    weeklyReturn: typeof input.weeklyReturn === 'boolean' ? input.weeklyReturn : DEFAULT_CONFIG.weeklyReturn
-  };
-}
-
-function evaluateCrossBorder(rawConfig) {
-  const cfg = normalizeConfig(rawConfig);
-
-  // 1. G-Permit Weekly Return Rule (Art. 25 VZAE / FZA)
-  const permitStatus = cfg.weeklyReturn ? 'valid' : 'breach';
-
-  // 2. Social Security Threshold (EU Reg. 883/2004: 25% standard; Framework Agreement A1: <50%)
-  const socialLimitPct = cfg.a1Framework ? CH_CONSTANTS.EU_SOCIAL_A1_LIMIT_PCT : CH_CONSTANTS.EU_SOCIAL_STANDARD_PCT;
-  const socialInSwitzerland = cfg.homeOfficePct < socialLimitPct;
-  let socialStatus = 'ch';
-  if (!socialInSwitzerland) {
-    socialStatus = 'shift';
-  } else if (cfg.homeOfficePct >= socialLimitPct - 5) {
-    socialStatus = 'near';
+  if (!CK || !DESC) {
+    throw new Error('ch-cross-border: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
   }
 
-  // 3. Country-specific Bilateral Tax & Commuter Rules
-  let taxStatus = 'ok';
-  let taxRuleCode = '';
-  let taxCapPct = null;
-  let nonReturnLimit = null;
-  let nonReturnRemaining = null;
+  const engine = CK.createCalculatorEngine(DESC);
 
-  if (cfg.country === 'DE') {
-    nonReturnLimit = CH_CONSTANTS.DE_NON_RETURN_LIMIT;
-    nonReturnRemaining = nonReturnLimit - cfg.nonReturnNights;
-    if (cfg.nonReturnNights > nonReturnLimit) {
-      taxStatus = 'breach';
-      taxRuleCode = 'de_over_60';
-    } else if (cfg.nonReturnNights >= 50) {
-      taxStatus = 'near';
-      taxRuleCode = cfg.zone === 'gre1' ? 'de_near_60' : 'de_nogre1';
-    } else if (cfg.zone === 'nogre1') {
-      taxStatus = 'warn_cert';
-      taxRuleCode = 'de_nogre1';
-    } else {
-      taxStatus = 'ok';
-      taxRuleCode = 'de_4_5';
-    }
-  } else if (cfg.country === 'FR') {
-    taxCapPct = CH_CONSTANTS.FR_TELEWORK_TAX_CAP_PCT;
-    if (cfg.zone === 'accord') {
-      nonReturnLimit = CH_CONSTANTS.FR_ACCORD_NON_RETURN_LIMIT;
-      nonReturnRemaining = nonReturnLimit - cfg.nonReturnNights;
-    }
-    const overTelework = cfg.homeOfficePct > taxCapPct;
-    const overNights = nonReturnLimit !== null && cfg.nonReturnNights > nonReturnLimit;
-    const nearTelework = cfg.homeOfficePct >= 35 && cfg.homeOfficePct <= taxCapPct;
-    const nearNights = nonReturnLimit !== null && cfg.nonReturnNights >= 38 && cfg.nonReturnNights <= nonReturnLimit;
+  const LAW_META = Object.freeze({
+    ruleSetId: "ch-cross-border-2024-2026",
+    region: "CH",
+    taxYear: 2026,
+    effectiveFrom: "2024-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Eidgenössische Steuerverwaltung (ESTV) & Kantonales Steueramt Zürich",
+    officialUrl: "https://www.estv.admin.ch/estv/de/home/internationales-steuerrecht/international-laender.html",
+    currency: "CHF",
+    timeZone: "Europe/Zurich"
+  });
 
-    if (overTelework && overNights) {
-      taxStatus = 'breach';
-      taxRuleCode = 'fr_breach_both';
-    } else if (overTelework) {
-      taxStatus = 'breach';
-      taxRuleCode = 'fr_breach_40';
-    } else if (overNights) {
-      taxStatus = 'breach';
-      taxRuleCode = 'fr_breach_45';
-    } else if (nearTelework || nearNights) {
-      taxStatus = 'near';
-      taxRuleCode = 'fr_' + cfg.zone;
-    } else {
-      taxStatus = 'ok';
-      taxRuleCode = 'fr_' + cfg.zone;
-    }
-  } else if (cfg.country === 'IT') {
-    if (cfg.zone !== 'outside') {
-      taxCapPct = CH_CONSTANTS.IT_TELEWORK_CAP_PCT;
-      if (cfg.homeOfficePct > taxCapPct) {
-        taxStatus = 'breach';
-        taxRuleCode = 'it_breach_25';
-      } else if (cfg.homeOfficePct >= 20) {
-        taxStatus = 'near';
-        taxRuleCode = 'it_' + cfg.zone;
-      } else {
-        taxStatus = 'ok';
-        taxRuleCode = 'it_' + cfg.zone;
-      }
-    } else {
-      taxStatus = 'ok';
-      taxRuleCode = 'it_outside';
-    }
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'ch-cross-border-state-v2',
+    mirrorV2: 'ch-cross-border-mirror-v2',
+    optIn: 'ch-cross-border-optin-v2',
+    optInGen: 'ch-cross-border-optingen-v2',
+    lang: 'ch-cross-border-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "residenceCountry": "DE",
+  "grossAnnualSalaryChf": "100000.00",
+  "nonReturnDays": "20",
+  "teleworkPct": "0",
+  "a1Framework": "false"
+});
+
+  const PRESETS = Object.freeze({
+  "deStandard": {
+    "residenceCountry": "DE",
+    "grossAnnualSalaryChf": "100000.00",
+    "nonReturnDays": "20",
+    "teleworkPct": "0",
+    "a1Framework": "false"
+  },
+  "deOver60": {
+    "residenceCountry": "DE",
+    "grossAnnualSalaryChf": "100000.00",
+    "nonReturnDays": "61",
+    "teleworkPct": "20",
+    "a1Framework": "false"
+  },
+  "frBorderTelework": {
+    "residenceCountry": "FR_BORDER",
+    "grossAnnualSalaryChf": "100000.00",
+    "nonReturnDays": "30",
+    "teleworkPct": "30",
+    "a1Framework": "false"
+  },
+  "itBorderExact": {
+    "residenceCountry": "IT_BORDER",
+    "grossAnnualSalaryChf": "90000.00",
+    "nonReturnDays": "45",
+    "teleworkPct": "25",
+    "a1Framework": "false"
+  }
+});
+
+  const DEFAULT_EVAL_DATE = '2026-06-01';
+
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
 
-  // 4. Overall Combined Status
-  let overallStatus = 'safe';
-  if (permitStatus === 'breach' || taxStatus === 'breach' || socialStatus === 'shift') {
-    overallStatus = 'breach';
-  } else if (taxStatus === 'near' || taxStatus === 'warn_cert' || socialStatus === 'near') {
-    overallStatus = 'near';
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
   }
 
-  const homeOfficeDaysPerWeek = +(cfg.homeOfficePct / 20).toFixed(2);
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-  return {
-    config: cfg,
-    constants: CH_CONSTANTS,
-    overallStatus,
-    permitStatus,
-    socialStatus,
-    socialInSwitzerland,
-    socialLimitPct,
-    taxStatus,
-    taxRuleCode,
-    taxCapPct,
-    nonReturnLimit,
-    nonReturnRemaining,
-    homeOfficeDaysPerWeek
-  };
-}
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    CH_CONSTANTS,
-    COUNTRY_ZONES,
-    DEFAULT_CONFIG,
-    normalizeConfig,
-    evaluateCrossBorder
-  };
-}
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
+
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
+
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeChCrossBorder: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

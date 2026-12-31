@@ -1,0 +1,135 @@
+{
+  "appId": "ch-cross-border",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "residenceCountry": "DE",
+    "grossAnnualSalaryChf": "100000.00",
+    "nonReturnDays": "20",
+    "teleworkPct": "0",
+    "a1Framework": "false"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": "'",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "100'000.00",
+        null
+      ],
+      "min": "1",
+      "max": "5000000000",
+      "extra": [
+        ["0.01", 1],
+        ["100000.00", 10000000],
+        ["85500.50", 8550050],
+        ["-1", null],
+        ["100.123", null]
+      ],
+      "basis": "CH-CROSS-BORDER-SALARY: Strict positive CHF amount parser (CHF 0.01..50,000,000.00 in Rappen, ungrouped, unsigned, 2 decimals)"
+    },
+    "fields": {
+      "residenceCountryField": {
+        "field": "residenceCountry",
+        "outputId": "nonReturnLimit",
+        "evaluationDate": "2026-06-01",
+        "valid": ["FR_BORDER", 45],
+        "cases": [["", null], ["AT", null], ["CH", null]],
+        "basis": "Bilateral treaty regime enum (DE / FR_BORDER / IT_BORDER)"
+      },
+      "grossSalaryField": {
+        "field": "grossAnnualSalaryChf",
+        "outputId": "swissWithholdingRappen",
+        "evaluationDate": "2026-06-01",
+        "valid": ["120000.00", 540000],
+        "cases": [["", null], ["0", null], ["-100", null], ["100'000", null], ["100.123", null]],
+        "basis": "Gross annual Swiss salary in CHF (> 0, max CHF 50,000,000.00)"
+      },
+      "nonReturnDaysField": {
+        "field": "nonReturnDays",
+        "outputId": "statusValid",
+        "evaluationDate": "2026-06-01",
+        "valid": ["60", true],
+        "cases": [["", null], ["-1", null], ["366", null], ["20.5", null]],
+        "basis": "Annual work-related non-return days (integer 0..365)"
+      },
+      "teleworkPctField": {
+        "field": "teleworkPct",
+        "outputId": "socialSecurityInCh",
+        "evaluationDate": "2026-06-01",
+        "valid": ["24", true],
+        "cases": [["", null], ["-1", null], ["101", null], ["25.5", null]],
+        "basis": "Annual home-office percentage in residence state (integer 0..100)"
+      },
+      "a1FrameworkField": {
+        "field": "a1Framework",
+        "outputId": "socialLimitPct",
+        "evaluationDate": "2026-06-01",
+        "valid": ["true", 50],
+        "cases": [["", null], ["yes", null], ["1", null]],
+        "basis": "Multilateral Framework Agreement A1 certificate boolean (true / false)"
+      }
+    },
+    "boundaries": {
+      "deNonReturnCliff": {
+        "field": "nonReturnDays",
+        "outputId": "statusValid",
+        "evaluationDate": "2026-06-01",
+        "before": ["59", true],
+        "at": ["60", true],
+        "after": ["61", false],
+        "basis": "DBA CH-DE Art. 15a 60-day non-return cliff: <= 60 valid (4.5% cap), >= 61 status lost"
+      },
+      "deWithholdingCliff": {
+        "field": "nonReturnDays",
+        "outputId": "swissWithholdingRappen",
+        "evaluationDate": "2026-06-01",
+        "before": ["59", 450000],
+        "at": ["60", 450000],
+        "after": ["61", 0],
+        "basis": "DBA CH-DE Art. 15a 4.5% cap (CHF 4,500.00 on CHF 100,000) applies through day 60; day 61 loses cap (ordinary cantonal QSt)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: DE CHF 100,000, 20 non-return days -> valid, 4.5% = CHF 4,500.00", {}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000, "swissWithholdingRateBps": 450, "nonReturnLimit": 60, "nonReturnOk": true, "nonReturnRemaining": 40, "nonReturnExcess": 0, "teleworkTaxCapPct": 100, "teleworkTaxOk": true, "socialLimitPct": 25, "socialSecurityInCh": true}, "100000.00 * 4.5% = CHF 4,500.00 (450000 Rappen); 20 <= 60 valid"],
+    ["O02", "LAW-SPEC Case 2: DE CHF 100,000, 61 non-return days -> status lost", {"nonReturnDays": "61"}, {"statusValid": false, "withholdingCapKnown": false, "swissWithholdingRappen": 0, "swissWithholdingRateBps": 0, "nonReturnLimit": 60, "nonReturnOk": false, "nonReturnRemaining": 0, "nonReturnExcess": 1}, "61 > 60 -> Grenzgänger status lost, ordinary cantonal QSt applies"],
+    ["O03", "LAW-SPEC Case 3: FR_BORDER CHF 100,000, 30d, 30% telework, NO A1 -> tax valid, CH tax CHF 0", {"residenceCountry": "FR_BORDER", "nonReturnDays": "30", "teleworkPct": "30", "a1Framework": "false"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0, "swissWithholdingRateBps": 0, "nonReturnLimit": 45, "nonReturnOk": true, "nonReturnRemaining": 15, "teleworkTaxCapPct": 40, "teleworkTaxOk": true, "socialLimitPct": 25, "socialSecurityInCh": false}, "30 <= 45 and 30% <= 40% -> FR tax status valid (CHF 0 CH tax); social security shifts to FR without A1"],
+    ["O04", "LAW-SPEC Case 4: FR_BORDER 46 non-return days, 0% telework -> status lost", {"residenceCountry": "FR_BORDER", "nonReturnDays": "46", "teleworkPct": "0"}, {"statusValid": false, "withholdingCapKnown": false, "swissWithholdingRappen": 0, "nonReturnLimit": 45, "nonReturnOk": false, "nonReturnRemaining": 0, "nonReturnExcess": 1, "teleworkTaxOk": true}, "46 > 45 -> FR Grenzgänger status lost"],
+    ["O05", "LAW-SPEC Case 5: IT_BORDER 45d exact, 25% telework exact, NO A1 -> tax status valid", {"residenceCountry": "IT_BORDER", "nonReturnDays": "45", "teleworkPct": "25", "a1Framework": "false"}, {"statusValid": true, "withholdingCapKnown": false, "swissWithholdingRappen": 0, "nonReturnLimit": 45, "nonReturnOk": true, "nonReturnRemaining": 0, "nonReturnExcess": 0, "teleworkTaxCapPct": 25, "teleworkTaxOk": true, "socialLimitPct": 25, "socialSecurityInCh": false}, "45 <= 45 and 25% <= 25% -> IT 2024 treaty tax status valid; social security shifts to IT without A1"],
+    ["O06", "DE CLIFF: 59 non-return days (1 day left) -> valid, CHF 4,500.00", {"nonReturnDays": "59"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000, "nonReturnRemaining": 1, "nonReturnExcess": 0}, "59 <= 60 -> 1 day remaining, 4.5% cap = CHF 4,500.00"],
+    ["O07", "DE CLIFF: Exact 60 non-return days (0 days left) -> valid, CHF 4,500.00", {"nonReturnDays": "60"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000, "nonReturnRemaining": 0, "nonReturnExcess": 0}, "Exact 60 <= 60 -> still genuine Grenzgänger, CHF 4,500.00"],
+    ["O08", "DE 0 non-return days, CHF 120,000 -> CHF 5,400.00", {"grossAnnualSalaryChf": "120000.00", "nonReturnDays": "0"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 540000, "nonReturnRemaining": 60}, "120000 * 4.5% = CHF 5,400.00 (540000 Rappen)"],
+    ["O09", "DE HALF_UP exact midpoint: CHF 1.00 * 4.5% = CHF 0.05 (5 Rappen)", {"grossAnnualSalaryChf": "1.00", "nonReturnDays": "0"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 5}, "100 * 450 / 10000 = 4.5 -> HALF_UP = 5 Rappen"],
+    ["O10", "DE HALF_UP rounding down: CHF 85,500.50 * 4.5% = CHF 3,847.52", {"grossAnnualSalaryChf": "85500.50", "nonReturnDays": "10"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 384752}, "8550050 * 450 / 10000 = 384752.25 -> HALF_UP = 384752 Rappen"],
+    ["O11", "DE HALF_UP rounding up: CHF 100,000.12 * 4.5% = CHF 4,500.01", {"grossAnnualSalaryChf": "100000.12", "nonReturnDays": "10"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450001}, "10000012 * 450 / 10000 = 450000.54 -> HALF_UP = 450001 Rappen"],
+    ["O12", "DE MIN SALARY: CHF 0.01 * 4.5% = CHF 0.00", {"grossAnnualSalaryChf": "0.01", "nonReturnDays": "0"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0}, "1 * 450 / 10000 = 0.045 -> HALF_UP = 0 Rappen"],
+    ["O13", "DE MAX SALARY: CHF 50,000,000.00 * 4.5% = CHF 2,250,000.00", {"grossAnnualSalaryChf": "50000000.00", "nonReturnDays": "0"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 225000000}, "5000000000 * 450 / 10000 = 225000000 Rappen"],
+    ["O14", "DE telework 30% without A1 -> tax status STILL valid (CHF 4,500), social shifts", {"teleworkPct": "30", "a1Framework": "false"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000, "teleworkTaxOk": true, "socialSecurityInCh": false}, "DBA CH-DE Art. 15a has no bilateral tax telework cap; social security tracked separately"],
+    ["O15", "DE telework 49% with A1 -> tax valid AND social security stays in CH", {"teleworkPct": "49", "a1Framework": "true"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000, "socialLimitPct": 50, "socialSecurityInCh": true}, "49% < 50% with A1 -> AHV/BVG stays in Switzerland"],
+    ["O16", "DE telework 50% with A1 -> tax valid, social security shifts at >=50%", {"teleworkPct": "50", "a1Framework": "true"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000, "socialLimitPct": 50, "socialSecurityInCh": false}, "Framework A1 requires strictly < 50% telework; 50% shifts social security"],
+    ["O17", "DE 365 non-return days (max) -> status lost, 305 excess days", {"nonReturnDays": "365"}, {"statusValid": false, "withholdingCapKnown": false, "swissWithholdingRappen": 0, "nonReturnRemaining": 0, "nonReturnExcess": 305}, "365 - 60 = 305 excess non-return days"],
+    ["O18", "FR_BORDER 0d, 0% telework -> valid, CHF 0 CH tax, 45d remaining", {"residenceCountry": "FR_BORDER", "nonReturnDays": "0", "teleworkPct": "0"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0, "nonReturnLimit": 45, "nonReturnRemaining": 45, "teleworkTaxCapPct": 40, "socialSecurityInCh": true}, "1983 CH-FR Accord: 0% Swiss Quellensteuer"],
+    ["O19", "FR_BORDER CLIFF: 44d, 39% telework, A1 true -> valid, 1d remaining, social in CH", {"residenceCountry": "FR_BORDER", "nonReturnDays": "44", "teleworkPct": "39", "a1Framework": "true"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0, "nonReturnRemaining": 1, "teleworkTaxOk": true, "socialSecurityInCh": true}, "44 <= 45 and 39% <= 40%, 39% < 50% with A1"],
+    ["O20", "FR_BORDER CLIFF: Exact 45d, exact 40% telework, A1 true -> valid, CHF 0", {"residenceCountry": "FR_BORDER", "nonReturnDays": "45", "teleworkPct": "40", "a1Framework": "true"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0, "nonReturnRemaining": 0, "nonReturnExcess": 0, "teleworkTaxOk": true, "socialSecurityInCh": true}, "Exact 45d and 40% both pass <= thresholds"],
+    ["O21", "FR_BORDER CLIFF: 45d, 41% telework -> tax status lost (telework > 40%)", {"residenceCountry": "FR_BORDER", "nonReturnDays": "45", "teleworkPct": "41", "a1Framework": "true"}, {"statusValid": false, "withholdingCapKnown": false, "nonReturnOk": true, "teleworkTaxOk": false, "socialSecurityInCh": true}, "41% > 40% breaches CH-FR tax telework cap even with A1"],
+    ["O22", "FR_BORDER dual breach: 50d and 45% telework -> both nonReturnOk & teleworkTaxOk false", {"residenceCountry": "FR_BORDER", "nonReturnDays": "50", "teleworkPct": "45", "a1Framework": "false"}, {"statusValid": false, "withholdingCapKnown": false, "nonReturnOk": false, "nonReturnExcess": 5, "teleworkTaxOk": false, "socialSecurityInCh": false}, "50 > 45 and 45% > 40% -> both checks fail"],
+    ["O23", "FR_BORDER social cliff: 24% telework without A1 -> both tax & social in CH", {"residenceCountry": "FR_BORDER", "nonReturnDays": "10", "teleworkPct": "24", "a1Framework": "false"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0, "socialSecurityInCh": true}, "24% < 25% keeps AHV/BVG in CH without A1"],
+    ["O24", "FR_BORDER social cliff: 25% telework without A1 -> tax valid, social shifts", {"residenceCountry": "FR_BORDER", "nonReturnDays": "10", "teleworkPct": "25", "a1Framework": "false"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 0, "socialSecurityInCh": false}, "25% >= 25% shifts social security without A1, while FR tax stays valid (<=40%)"],
+    ["O25", "IT_BORDER 0d, 0% telework -> valid, 45d remaining, social in CH", {"residenceCountry": "IT_BORDER", "nonReturnDays": "0", "teleworkPct": "0"}, {"statusValid": true, "withholdingCapKnown": false, "swissWithholdingRappen": 0, "nonReturnLimit": 45, "nonReturnRemaining": 45, "teleworkTaxCapPct": 25, "socialSecurityInCh": true}, "IT 2024 treaty: 0 <= 45 and 0% <= 25%"],
+    ["O26", "IT_BORDER CLIFF: 44d, 24% telework, NO A1 -> tax valid AND social in CH", {"residenceCountry": "IT_BORDER", "nonReturnDays": "44", "teleworkPct": "24", "a1Framework": "false"}, {"statusValid": true, "withholdingCapKnown": false, "nonReturnOk": true, "nonReturnRemaining": 1, "teleworkTaxOk": true, "socialSecurityInCh": true}, "44 <= 45, 24% <= 25%, and 24% < 25% keeps social security in CH"],
+    ["O27", "IT_BORDER CLIFF: 45d, 25% telework, WITH A1 -> tax valid AND social in CH", {"residenceCountry": "IT_BORDER", "nonReturnDays": "45", "teleworkPct": "25", "a1Framework": "true"}, {"statusValid": true, "withholdingCapKnown": false, "nonReturnOk": true, "nonReturnRemaining": 0, "teleworkTaxOk": true, "socialLimitPct": 50, "socialSecurityInCh": true}, "With A1, 25% < 50% keeps social security in CH while meeting exact IT tax caps"],
+    ["O28", "IT_BORDER CLIFF: 46 non-return days, 20% telework -> status lost (46 > 45)", {"residenceCountry": "IT_BORDER", "nonReturnDays": "46", "teleworkPct": "20"}, {"statusValid": false, "withholdingCapKnown": false, "nonReturnOk": false, "nonReturnRemaining": 0, "nonReturnExcess": 1, "teleworkTaxOk": true, "socialSecurityInCh": true}, "IT 45-day non-return check enforced: 46 > 45 -> status lost"],
+    ["O29", "IT_BORDER CLIFF: 20d, 26% telework, WITH A1 -> tax status lost (26% > 25%)", {"residenceCountry": "IT_BORDER", "nonReturnDays": "20", "teleworkPct": "26", "a1Framework": "true"}, {"statusValid": false, "withholdingCapKnown": false, "nonReturnOk": true, "teleworkTaxOk": false, "socialSecurityInCh": true}, "26% > 25% breaches IT 2024 tax telework cap even with A1"],
+    ["O30", "IT_BORDER dual breach: 60d and 30% telework -> both nonReturnOk & teleworkTaxOk false", {"residenceCountry": "IT_BORDER", "nonReturnDays": "60", "teleworkPct": "30"}, {"statusValid": false, "withholdingCapKnown": false, "nonReturnOk": false, "nonReturnExcess": 15, "teleworkTaxOk": false, "socialSecurityInCh": false}, "60 > 45 (15 excess) and 30% > 25% -> both fail"],
+    ["O31", "IT_BORDER 100% telework, 0 non-return days -> tax status lost, social shifts", {"residenceCountry": "IT_BORDER", "nonReturnDays": "0", "teleworkPct": "100", "a1Framework": "true"}, {"statusValid": false, "nonReturnOk": true, "teleworkTaxOk": false, "socialSecurityInCh": false}, "100% > 25% tax cap and >= 50% A1 cap"],
+    ["O32", "DE 100% telework, 0 non-return days -> DE tax status valid (4.5%), social shifts", {"residenceCountry": "DE", "grossAnnualSalaryChf": "75000.00", "nonReturnDays": "0", "teleworkPct": "100", "a1Framework": "true"}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 337500, "socialSecurityInCh": false}, "75000 * 4.5% = CHF 3,375.00; 100% telework shifts social security even with A1"],
+    ["O33", "WINDOW START 2024-01-01: Default DE CHF 100,000, 20d -> CHF 4,500.00", {}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000}, "Active window start 2024-01-01 (CH-IT 2024 treaty effective date)", "2024-01-01", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: Default DE CHF 100,000, 20d -> CHF 4,500.00", {}, {"statusValid": true, "withholdingCapKnown": true, "swissWithholdingRappen": 450000}, "Active window end 2026-12-31", "2026-12-31", "boundary"]
+  ]
+}

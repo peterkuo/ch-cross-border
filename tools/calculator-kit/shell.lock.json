@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ch-cross-border",
+  "defaultLang": "de",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "3cced6def2ccf639ef144df241d44a3ee2f8d854553e56b901f86dbaddb2fac2",
+    "site.js": "21ba7d56ff93f91831f315c83103cefd04540cfa610a654051c90f0ffcf1d360",
+    "download.js": "9244d34831d3eabdc1433fdb306c8bec4ff789b7ac7e21f3dc2be31826fce448",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

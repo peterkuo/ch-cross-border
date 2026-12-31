@@ -1,0 +1,217 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": "'",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "100'000.00",
+      null
+    ],
+    "min": "1",
+    "max": "5000000000",
+    "extra": [
+      [
+        "0.01",
+        1
+      ],
+      [
+        "100000.00",
+        10000000
+      ],
+      [
+        "85500.50",
+        8550050
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "100.123",
+        null
+      ]
+    ],
+    "basis": "CH-CROSS-BORDER-SALARY: Strict positive CHF amount parser (CHF 0.01..50,000,000.00 in Rappen, ungrouped, unsigned, 2 decimals)"
+  },
+  "fields": {
+    "residenceCountryField": {
+      "field": "residenceCountry",
+      "outputId": "nonReturnLimit",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "FR_BORDER",
+        45
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "AT",
+          null
+        ],
+        [
+          "CH",
+          null
+        ]
+      ],
+      "basis": "Bilateral treaty regime enum (DE / FR_BORDER / IT_BORDER)"
+    },
+    "grossSalaryField": {
+      "field": "grossAnnualSalaryChf",
+      "outputId": "swissWithholdingRappen",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "120000.00",
+        540000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "-100",
+          null
+        ],
+        [
+          "100'000",
+          null
+        ],
+        [
+          "100.123",
+          null
+        ]
+      ],
+      "basis": "Gross annual Swiss salary in CHF (> 0, max CHF 50,000,000.00)"
+    },
+    "nonReturnDaysField": {
+      "field": "nonReturnDays",
+      "outputId": "statusValid",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "60",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "366",
+          null
+        ],
+        [
+          "20.5",
+          null
+        ]
+      ],
+      "basis": "Annual work-related non-return days (integer 0..365)"
+    },
+    "teleworkPctField": {
+      "field": "teleworkPct",
+      "outputId": "socialSecurityInCh",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "24",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "101",
+          null
+        ],
+        [
+          "25.5",
+          null
+        ]
+      ],
+      "basis": "Annual home-office percentage in residence state (integer 0..100)"
+    },
+    "a1FrameworkField": {
+      "field": "a1Framework",
+      "outputId": "socialLimitPct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "true",
+        50
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "yes",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Multilateral Framework Agreement A1 certificate boolean (true / false)"
+    }
+  },
+  "boundaries": {
+    "deNonReturnCliff": {
+      "field": "nonReturnDays",
+      "outputId": "statusValid",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "59",
+        true
+      ],
+      "at": [
+        "60",
+        true
+      ],
+      "after": [
+        "61",
+        false
+      ],
+      "basis": "DBA CH-DE Art. 15a 60-day non-return cliff: <= 60 valid (4.5% cap), >= 61 status lost"
+    },
+    "deWithholdingCliff": {
+      "field": "nonReturnDays",
+      "outputId": "swissWithholdingRappen",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "59",
+        450000
+      ],
+      "at": [
+        "60",
+        450000
+      ],
+      "after": [
+        "61",
+        0
+      ],
+      "basis": "DBA CH-DE Art. 15a 4.5% cap (CHF 4,500.00 on CHF 100,000) applies through day 60; day 61 loses cap (ordinary cantonal QSt)"
+    }
+  }
+}

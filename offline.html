@@ -10,7 +10,7 @@
   <meta property="og:title" content="CH Grenzgänger-Check (Bewilligung G &amp; Quellensteuer 2026)">
   <meta property="og:description" content="Prüfen Sie Grenzgänger-Status, DE 4,5 % Quellensteuer, FR/IT 45-Tage- &amp; Homeoffice-Grenzen sowie EU/A1-Sozialversicherung offline.">
   <title>CH Grenzgänger-Check (Bewilligung G &amp; Quellensteuer 2026)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-rvBntAAC8dlK6Q7ckZ5JLSAUQAK7BbXkDndhAkb5flU=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-+dflSfHce/9z4R/dc70zdMAiukGNwod7whnYglRuhaQ=' 'sha256-/R1U8t+qoIJpuleVLbIznAkk/1otX9q321FBnL1hcAU=' 'sha256-3bjgAc7wE1EpeXfc7rP0biNsiQVRpPIzMpzfMgGmXJM='; style-src 'sha256-QhcMmWzrU4Dhm0lNyBIiyGaBLvJxRZ5/aPN/qYZYQpY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-qJC6JIfPVeF/E3LUmMy5tDsSfAx1qFrzTvafbAZ6UPE=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-+dflSfHce/9z4R/dc70zdMAiukGNwod7whnYglRuhaQ=' 'sha256-/R1U8t+qoIJpuleVLbIznAkk/1otX9q321FBnL1hcAU=' 'sha256-GFMbJ7h5k1nOfGiL1Hu7w/HQ5YCv1Xj0BEueIknwSis='; style-src 'sha256-QhcMmWzrU4Dhm0lNyBIiyGaBLvJxRZ5/aPN/qYZYQpY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -631,9 +631,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -736,7 +737,8 @@ const messages = {
     clearCorruptOnly: 'Speicher leeren',
     resetInputsToo: 'Leeren & zurücksetzen',
     clearFailedNotice: 'Browserspeicher konnte nicht gelöscht werden.',
-    retryClear: 'Erneut versuchen'
+    retryClear: 'Erneut versuchen',
+    shareApp: "Diese App teilen"
   },
   fr: {
     title: 'Frontalier Suisse : Statut fiscal & Impôt à la source (2026)',
@@ -835,7 +837,8 @@ const messages = {
     clearCorruptOnly: 'Vider le stockage',
     resetInputsToo: 'Vider et réinitialiser',
     clearFailedNotice: 'Impossible d’effacer le stockage local.',
-    retryClear: 'Réessayer'
+    retryClear: 'Réessayer',
+    shareApp: "Partager cette app"
   },
   it: {
     title: 'Frontalieri Svizzera: Status fiscale e Imposta alla fonte (2026)',
@@ -934,7 +937,8 @@ const messages = {
     clearCorruptOnly: 'Cancella archivio',
     resetInputsToo: 'Cancella e ripristina',
     clearFailedNotice: 'Impossibile cancellare l’archivio locale.',
-    retryClear: 'Riprova'
+    retryClear: 'Riprova',
+    shareApp: "Condividi questa app"
   },
   en: {
     title: 'CH Cross-Border Permit & Tax Calculator (2026)',
@@ -1033,7 +1037,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Could not clear browser storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '瑞士跨境通勤 Grenzgänger 稅務與預扣稅試算 (2026)',
@@ -1132,7 +1137,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存',
     resetInputsToo: '清除並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8671,6 +8677,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>

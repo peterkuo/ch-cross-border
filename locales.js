@@ -98,7 +98,8 @@ const messages = {
     clearCorruptOnly: 'Speicher leeren',
     resetInputsToo: 'Leeren & zurücksetzen',
     clearFailedNotice: 'Browserspeicher konnte nicht gelöscht werden.',
-    retryClear: 'Erneut versuchen'
+    retryClear: 'Erneut versuchen',
+    shareApp: "Diese App teilen"
   },
   fr: {
     title: 'Frontalier Suisse : Statut fiscal & Impôt à la source (2026)',
@@ -197,7 +198,8 @@ const messages = {
     clearCorruptOnly: 'Vider le stockage',
     resetInputsToo: 'Vider et réinitialiser',
     clearFailedNotice: 'Impossible d’effacer le stockage local.',
-    retryClear: 'Réessayer'
+    retryClear: 'Réessayer',
+    shareApp: "Partager cette app"
   },
   it: {
     title: 'Frontalieri Svizzera: Status fiscale e Imposta alla fonte (2026)',
@@ -296,7 +298,8 @@ const messages = {
     clearCorruptOnly: 'Cancella archivio',
     resetInputsToo: 'Cancella e ripristina',
     clearFailedNotice: 'Impossibile cancellare l’archivio locale.',
-    retryClear: 'Riprova'
+    retryClear: 'Riprova',
+    shareApp: "Condividi questa app"
   },
   en: {
     title: 'CH Cross-Border Permit & Tax Calculator (2026)',
@@ -395,7 +398,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Could not clear browser storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '瑞士跨境通勤 Grenzgänger 稅務與預扣稅試算 (2026)',
@@ -494,7 +498,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存',
     resetInputsToo: '清除並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
